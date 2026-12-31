@@ -158,23 +158,30 @@ function bleed(x, z, kx, kz, n) {
   const l = Math.hypot(kx, kz), dx = l ? kx / l : 0, dz = l ? kz / l : 0, yaw = Math.atan2(dx, dz);
   chips(x, 1.1, z, n, Cc.blood, 6 + l * .3, .5); for (let i = 0; i < n; i++) { const d = rnd(.3, 1 + l * .22), w = rnd(-.7, .7) * (.4 + d * .4); stain(x + dx * d + dz * w + (l ? 0 : rnd(-1.2, 1.2)), z + dz * d - dx * w, rnd(.07, .24), l ? rnd(1.2, 3) : 1, l ? yaw : rnd(TAU)); }
 }
-// A soldier is thrown, turns over in the air, and lies where they land
+// A soldier goes limp: ragdoll.js throws the body and leaves it where it comes to rest
 function dropBody(f, kx, kz, how) {
   const l = Math.hypot(kx, kz), face = Math.random() < .6 ? 1 : -1, yaw = l > 1 ? Math.atan2(-kx, -kz) + (face < 0 ? Math.PI : 0) + rnd(-.5, .5) : f.g.rotation.y, vy = how === 'crush' ? 0 : 3.4 + Math.min(8, l * .5) * rnd(.7, 1.1), air = Math.max(.12, vy / 13);
   if (how !== 'burn') bleed(f.x, f.z, kx, kz, how === 'crush' ? 12 : l > 8 ? 9 : 5);
+  if (window.Ragdoll?.drop(f, kx, kz, how)) return; // everything below is the simpler fall, for browsers that cannot run ragdoll.js
   world.add(f.g); f.g.rotation.set(0, yaw, 0, 'YXZ'); falling.push({ m: f.g, vx: kx * .42 + rnd(-.8, .8), vz: kz * .42 + rnd(-.8, .8), vy, t: 0, air, yaw, face, how, turns: l > 11 && Math.random() < .6 ? 1 : 0, v: f.pal ? (f.rpg ? 7 : face > 0 ? 5 : 6) : (f.rpg ? 4 : f.scout ? (face > 0 ? 2 : 3) : face > 0 ? 0 : 1) });
 }
+const pool = (x, z, how) => { if (how === 'burn') scorch(x, z, 1.7, 4); else pools.push({ i: stain(x, z, .1), x, z, yaw: rnd(TAU), size: how === 'crush' ? 1.7 : rnd(.95, 1.45), t: 0, y: D.position.y }); };
+// Height of the ploughed banks beside the road, matching the ones props.js builds, so bodies lie on top of them
+function bankAt(x, z) {
+  const p = -z; if (G.endless || p < -44 || p > 396 || Math.abs(p - riverP(0)) < 12 || Math.abs(p - WALL) < 5) return 0; const o = x - roadIn(p), a = Math.abs(o); if (a < 3.5 || a > 9) return 0;
+  const k = Math.sign(o), m = roadIn(p + .5) - roadIn(p - .5), u = a / Math.sqrt(1 + m * m) - (G.sand ? 4.3 : 4.6) - .87 - Math.sin(p * .5 + k) * .25, h = .36 + .2 * Math.sin(p * .9 + k) * Math.sin(p * .37); return u < 0 ? h * Math.max(0, 1 + u / .87) : h * Math.max(0, 1 - u / .83);
+}
 function tickBodies(dt) {
+  window.Ragdoll?.tick(dt, (x, z) => snowPuff(x, z, 3, .35, 2), pool, bankAt);
   falling = falling.filter(b => {
     b.t += dt; b.vy -= 26 * dt; const m = b.m, u = Math.min(1, b.t / b.air); m.position.x += b.vx * dt; m.position.z += b.vz * dt; m.position.y = Math.max(0, m.position.y + b.vy * dt) ; b.m.children.forEach((o, i) => { if (i) { o.rotation.x = lerp(o.rotation.x, i > 1 ? .25 : -.35, u); } }); m.rotation.x = -b.face * (Math.PI / 2 + b.turns * TAU) * u; if (u < 1) return true;
     m.removeFromParent(); const s = m.scale.x, h = -b.face * .85 * s, x = m.position.x + Math.sin(b.yaw) * h, z = m.position.z + Math.cos(b.yaw) * h, inst = bodies[b.v]; D.position.set(x, 0, z); D.rotation.set(0, b.yaw, 0); D.scale.set(s, b.how === 'crush' ? s * .45 : s, s);
-    inst.setColorAt(inst.put(), col.set(b.how === 'burn' ? '#2b2628' : '#ddd6da')); inst.instanceColor.needsUpdate = true; snowPuff(x, z, 3, .35, 2);
-    if (b.how === 'burn') scorch(x, z, 1.7, 4); else { const size = b.how === 'crush' ? 1.7 : rnd(.95, 1.45); pools.push({ i: stain(x, z, .1), x, z, yaw: rnd(TAU), size, t: 0, y: D.position.y }); } return false;
+    inst.setColorAt(inst.put(), col.set(b.how === 'burn' ? '#2b2628' : '#ddd6da')); inst.instanceColor.needsUpdate = true; snowPuff(x, z, 3, .35, 2); pool(x, z, b.how); return false;
   });
   // Pools spread for a few seconds
   pools = pools.filter(p => { p.t += dt; const u = Math.min(1, p.t / 5), k = p.size * (.3 + .7 * (1 - (1 - u) ** 2)); D.position.set(p.x, p.y, p.z); D.rotation.set(0, p.yaw, 0); D.scale.set(k, 1, k * .85); D.updateMatrix(); stains.setMatrixAt(p.i, D.matrix); stains.instanceMatrix.needsUpdate = true; return u < 1; });
 }
-const wipeMarks = () => { blasts.wipe(); pits.length = 0; chars.forEach(c => c.wipe()); embers.wipe(); burns = []; treads.wipe(); stains.wipe(); bodies.forEach(b => b.wipe()); pools = []; falling = []; craters.wipe(); holes.wipe(); holeOf.length = 0; D.scale.setScalar(0); D.updateMatrix(); for (let i = 0; i < MARKS; i++) marks.setMatrixAt(i, D.matrix); marks.instanceMatrix.needsUpdate = true; };
+const wipeMarks = () => { blasts.wipe(); pits.length = 0; chars.forEach(c => c.wipe()); embers.wipe(); burns = []; treads.wipe(); stains.wipe(); bodies.forEach(b => b.wipe()); window.Ragdoll?.wipe(); pools = []; falling = []; craters.wipe(); holes.wipe(); holeOf.length = 0; D.scale.setScalar(0); D.updateMatrix(); for (let i = 0; i < MARKS; i++) marks.setMatrixAt(i, D.matrix); marks.instanceMatrix.needsUpdate = true; };
 
 function burst(x, y, z, s) {
   for (let i = 0; i < 7 + s * 5; i++) { const a = rnd(TAU), v = rnd(2, 7) * Math.sqrt(s); glow.add({ x, y, z, vx: Math.cos(a) * v, vy: rnd(1, 8), vz: Math.sin(a) * v, life: rnd(.18, .5), s: rnd(.35, .85) * s ** .6, c: Cc.hot, c2: Cc.ember, drag: 3 }); }
@@ -243,7 +250,7 @@ const palTank = [repaint(M.hull), repaint(M.turret)]; for (const k of ['rifleman
 const troop = Object.fromEntries([['a_rifleman', 50], ['a_rocketeer', 24], ['a_thigh', 140], ['a_shin', 140], ['rifleman', 230], ['scout', 150], ['rocketeer', 110], ['thigh', 700], ['shin', 700]].map(([k, n]) => { const m = new T.InstancedMesh(M[k], matArmy, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.max = n; m.count = 0; for (let i = 0; i < n; i++) m.setColorAt(i, col.set('#fff')); scene.add(m); return [k, m]; }));
 const plainC = new T.Color(1, 1, 1), struckC = new T.Color(2.1, 1.6, 1.3);
 // Riflemen and rocket soldiers are drawn by riflemen.js once it has loaded; everyone else, and everyone if it cannot run, is drawn here
-function drawTroops() { window.Riflemen?.begin();
+function drawTroops() { window.Riflemen?.begin(); window.Ragdoll?.draw(look.z);
   for (const k in troop) troop[k].count = 0; const put = (g, c) => { if (Math.abs(g.position.z - look.z) > 48) return; g.updateMatrixWorld(true); if (window.Riflemen?.put(g, c)) return; g.traverse(o => { const m = troop[o.part]; if (!m || m.count >= m.max) return; m.setColorAt(m.count, c); m.setMatrixAt(m.count++, o.matrixWorld); }); };
   for (const f of foes) if (f.kind === 'soldier') f.g.man = f; for (const p of pals) if (p.kind === 'soldier') p.g.man = p; for (const f of foes) if (f.kind === 'soldier') put(f.g, f.hit > 0 ? struckC : plainC); for (const p of pals) if (p.kind === 'soldier') put(p.g, p.hit > 0 ? struckC : plainC); for (const b of falling) { b.m.down = b; put(b.m, plainC); } window.Riflemen?.end(); for (const k in troop) { troop[k].instanceMatrix.needsUpdate = true; troop[k].instanceColor.needsUpdate = true; }
 }
@@ -1340,5 +1347,5 @@ function titleUi() { const s = save.get(), k = kept(), o = open2(); $('desert').
 resize(); toTitle(); if (save.get().quiet) musicUi();
 if (matchMedia('(pointer: coarse) and (hover: none)').matches) { $('keys').hidden = true; $('tkeys').hidden = false; }
 $('go').disabled = false; put($('go'), 'Snow campaign'); $('endless').disabled = false; titleUi(); requestAnimationFrame(frame);
-window.mecha = { drawTroops, matArmy, troop, repaint,  storm, DIE, torso, legs, addPal, hurtPal, MAPS, hurtPlayer, hurtFoe, get SECTORS() { return SECTORS; }, get pals() { return pals; }, wave, endless, startWave, addFoe, get trees() { return trees; }, get crates() { return crates; }, get wrecks() { return wrecks; }, hurtBlock, scene, cam, G, pl, TUNE, tick, Sound, keys, ptr, aim, deploy, touch, draw, startIntro, endIntro, open2, finish, get lift() { return lift; }, get foes() { return foes; }, get boss() { return boss; }, get blocks() { return blocks; }, stats: () => renderer.info.render, toScreen };
+window.mecha = { drawTroops, tickBodies, matArmy, troop, repaint,  storm, DIE, torso, legs, addPal, hurtPal, MAPS, hurtPlayer, hurtFoe, get SECTORS() { return SECTORS; }, get pals() { return pals; }, wave, endless, startWave, addFoe, get trees() { return trees; }, get crates() { return crates; }, get wrecks() { return wrecks; }, hurtBlock, scene, cam, G, pl, TUNE, tick, Sound, keys, ptr, aim, deploy, touch, draw, startIntro, endIntro, open2, finish, get lift() { return lift; }, get foes() { return foes; }, get boss() { return boss; }, get blocks() { return blocks; }, stats: () => renderer.info.render, toScreen };
 }

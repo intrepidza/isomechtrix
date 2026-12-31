@@ -1,6 +1,6 @@
 // Riflemen and rocket soldiers, yours and theirs, modelled and animated in Blender. Every pose is stored in a texture and the graphics card blends them, so a whole army is four draw calls.
 // riflemen_data.js holds every pose in full. rocketmen_data.js holds one body and its bones for the same 36 poses, and the poses are worked out here on loading, which keeps the download small.
-// Scouts and bodies on the ground are still the models in army.js. Set NEW_MEN to false to bring the first soldiers back.
+// Scouts are still the model in army.js. ragdoll.js takes over when a soldier dies. Set NEW_MEN to false to bring the first soldiers back.
 (() => {
   const NEW_MEN = true; if (!NEW_MEN || !document.getElementById('view').getContext('webgl2')) return; // needs WebGL 2; without it the first riflemen stay
   const T = THREE, raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), RUN = 16, STAND = 16, KNEEL = 17, AIM = 18, FLUNG = 34, IDLE = 35, W = 1024;
@@ -39,7 +39,8 @@
         const t = ((f.step / (Math.PI * 2)) % 1 + 1) % 1 * RUN, i = Math.floor(t) % RUN, j = (i + 1) % RUN, q = t - Math.floor(t), low = f.low || 0, r = A.run * (1 - low), still = (1 - A.run) * (1 - low);
         w.push([i, r * (1 - A.aim) * (1 - q)], [j, r * (1 - A.aim) * q], [AIM + i, r * A.aim * (1 - q)], [AIM + j, r * A.aim * q], [KNEEL, low], [STAND, still * A.up], [IDLE, still * (1 - A.up)]);
       }
-      w.sort((a, b) => b[1] - a[1]); w.length = Math.min(4, w.length); const sum = w.reduce((a, b) => a + b[1], 0) || 1, F = m.geometry.attributes.frames.array, Q = m.geometry.attributes.weights.array, o = m.count * 4;
+      w.sort((a, b) => b[1] - a[1]); w.length = Math.min(4, w.length); f.mix = w; // ragdoll.js starts from this pose
+      const sum = w.reduce((a, b) => a + b[1], 0) || 1, F = m.geometry.attributes.frames.array, Q = m.geometry.attributes.weights.array, o = m.count * 4;
       for (let i = 0; i < 4; i++) { F[o + i] = w[i]?.[0] || 0; Q[o + i] = (w[i]?.[1] || 0) / sum; }
       M4.copy(g.matrixWorld); if (!g.down) M4.elements[13] = 0; m.setMatrixAt(m.count, M4); m.setColorAt(m.count++, colour); return true;
     },
