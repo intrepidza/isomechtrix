@@ -39,6 +39,10 @@
   const aimed = k => k === 'rocket' ? [...arm([[.215, 1.17, 0], [.36, .99, .08], [.27, 1.27, .03]], ...coat[k]), ...arm([[-.215, 1.17, .01], [-.16, .99, .24], [.24, 1.27, .29]], ...coat[k]), ...at(tube(), .27, 1.44, .1), ...row(2, i => at([C(.045, .045, .46, 9, 0, 0, 0, OL), C(.008, .055, .15, 9, 0, .3, 0, '#e0702a')], -.09 + i * .18, 1.2, -.36, .12))]
     : [...arm([[.215, 1.17, 0], [.33, .97, .02], [.15, 1.03, .31]], ...coat[k]), ...arm([[-.215, 1.17, .01], [-.17, .95, .24], [.11, 1.07, .56]], ...coat[k]), ...at(rifle(), .13, 1.12, .33)];
   const upper = k => merge([...trunk(...coat[k]), ...head(k, hat[k]), ...aimed(k)]);
+  // The scout in pieces, for ragdoll.js. Joints: head, shoulders, hips, elbow and wrist left and right, knee and ankle left and right, gun back and front, pack.
+  const scoutKit = () => { const a = aimed('scout'), leg = s => [merge(at(thigh(slacks.scout), s * .1, .66, 0)), merge(at(shin(slacks.scout), s * .1, .34, 0))], [tl, sl] = leg(1), [tr, sr] = leg(-1), n = arm([[.215, 1.17, 0], [.33, .97, .02], [.15, 1.03, .31]], ...coat.scout).length;
+    return { parts: [['trunk', merge(trunk(...coat.scout))], ['head', merge(head('scout', hat.scout))], ['armL', merge(a.slice(0, n))], ['armR', merge(a.slice(n, n * 2))], ['gun', merge(a.slice(n * 2))], ['thighL', tl], ['shinL', sl], ['thighR', tr], ['shinR', sr]],
+      joints: [[0, 1.46, .01], [.215, 1.17, 0], [-.215, 1.17, .01], [.1, .66, 0], [-.1, .66, 0], [.33, .97, .02], [.15, 1.03, .31], [-.17, .95, .24], [.11, 1.07, .56], [.1, .34, 0], [.1, .05, 0], [-.1, .34, 0], [-.1, .05, 0], [.13, 1.1, .08], [.13, 1.13, .98], [0, 1.02, -.2]] }; };
   // Bodies on the ground: limbs thrown out, laid on back or front
   const corpse = (k, face, a) => {
     const leg = (x, sp, bend) => at([...thigh(slacks[k]), ...at(shin(slacks[k]), 0, -.32, 0, bend)], x, .66, 0, face * -.1, 0, sp);
@@ -244,6 +248,6 @@
     P(.36, .4, .6, s * 1.02, .4, .3, OL, { b: .05 }), ...row(6, i => [P(.09, .05, .16, s * (.94 - i * .1), .64 + Math.sin(i / 5 * Math.PI) * .12, .5, i % 2 ? BR : '#c08a30', { b: .01 })])]),
     P(.24, .3, .16, 0, .62, .92, Gd, { b: .04 }), C(.07, .07, .05, 10, 0, .66, 1.02, '#7fd0e6', H), C(.3, .34, .14, 14, -.2, .92, -.25, Rd), C(.24, .24, .05, 14, -.2, 1.01, -.25, R), rod([-.32, 1.07, -.25], [-.08, 1.07, -.25], .02, L), C(.12, .16, .2, 10, .38, .95, .1, G), ball(.15, .38, 1.1, .1, Gd), C(.07, .07, .05, 10, .38, 1.12, .24, '#fff1c4', H), rod([.45, .86, -.6], [.48, 2, -.7], .012, K), P(.9, .5, .3, 0, .48, -.95, Rd, { b: .05 }), P(.6, .05, .3, .05, .9, -.62, SN, { b: .015 })]);
 
-  Object.assign(Models, { crawler, bturret, dish, bunker, bgun, hull, turret, heli, chinook, rotor, tailRotor, blood, truck, mortar: launcher, thigh: merge(thigh(Rk)), shin: merge(shin(Rk)), rifleman: upper('rifle'), scout: upper('scout'), rocketeer: upper('rocket'),
+  Object.assign(Models, { crawler, bturret, dish, bunker, bgun, hull, turret, heli, chinook, rotor, tailRotor, blood, truck, mortar: launcher, thigh: merge(thigh(Rk)), shin: merge(shin(Rk)), scoutKit: scoutKit(), rifleman: upper('rifle'), scout: upper('scout'), rocketeer: upper('rocket'),
     corpses: [corpse('rifle', 1, .2), corpse('rifle', -1, -.3), corpse('scout', 1, -.25), corpse('scout', -1, .3), corpse('rocket', 1, .1)] });
 }
