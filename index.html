@@ -69,6 +69,7 @@ body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:tr
 
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe center;gap:18px;padding:24px max(5vw,20px);overflow:auto}
 .screen h1{font-size:clamp(50px,8.6vw,116px);color:var(--ink);line-height:.86}
+#title h1 img{display:block;width:min(52vw,840px);height:auto;margin-left:-6px}
 .screen h2{font-size:clamp(38px,6vw,68px)}
 .screen p{margin:0;max-width:34ch;font-size:19px;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px}
@@ -99,11 +100,11 @@ dt{font-weight:700}dd{margin:0}
 #how{display:none}
 @media(max-width:760px),(max-height:480px){
  #how{display:block}#title{gap:10px;padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px));justify-content:flex-start;background:linear-gradient(#cdc6e2f2 30px,#cdc6e200 130px)}#title #load{display:none}
- #title h1{font-size:clamp(44px,14vw,76px);margin-bottom:auto}#title .row{order:3;gap:7px}#title #ebest{order:2;font-size:15px}#title dl{order:1;display:none;width:auto}#title.how dl:not([hidden]){display:grid}
+ #title h1{font-size:clamp(44px,14vw,76px);margin-bottom:auto}#title h1 img{width:min(88vw,430px);margin:0}#title .row{order:3;gap:7px}#title #ebest{order:2;font-size:15px}#title dl{order:1;display:none;width:auto}#title.how dl:not([hidden]){display:grid}
  #title .row button{flex:1 1 27%;min-height:44px;padding:4px 8px;font-size:15px;line-height:1.1}#title .row :is(#go,#desert){flex-basis:40%;min-height:50px;font-size:16px}#title .row #cont{flex-basis:100%}#title .row #desert:disabled{font-size:14px}
 }
 @media(max-height:480px) and (min-width:481px){
- #title{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px}#title h1{font-size:46px}#title .row,#title #ebest{width:47vw}
+ #title{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px}#title h1{font-size:46px}#title h1 img{width:min(47vw,440px)}#title .row,#title #ebest{width:47vw}
  #title dl{position:absolute;right:14px;top:14px;max-width:50vw;font-size:14px}
 }
 
@@ -164,7 +165,7 @@ dt{font-weight:700}dd{margin:0}
 <button id="skip" class="alt" hidden>Skip intro</button>
 
 <div id="title" class="screen">
-  <h1>Isomechtrix</h1>
+  <h1><picture><source media="(max-width:760px) and (min-height:481px)" srcset="logo-stacked.svg" width="1600" height="697"><img src="logo-wide.svg" width="1600" height="272" alt="Isomechtrix"></picture></h1>
   <p id="load">Fight across the snow or the desert, or hold the frozen lake for as long as you can.</p>
   <div class="row"><button id="go" disabled>Loading</button><button id="desert" disabled>Desert campaign</button><button id="cont" class="alt" hidden></button><button id="endless" class="alt" disabled>Endless mode</button><button id="fst" class="alt fs">Full screen</button><button id="how" class="alt" aria-expanded="false">Controls</button></div>
   <p id="ebest" hidden></p>
