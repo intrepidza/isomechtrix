@@ -659,7 +659,7 @@ function shellHit(s) {
   const l = Math.hypot(s.vx, s.vz) || 1, dx = s.vx / l, dz = s.vz / l, x = pl.x - dx * 1.6, z = pl.z - dz * 1.6; if (pl.safe > 0) return; const hy = pl.y + 3.6;
   Sound.slam(); shake = Math.max(shake, 1.1); ring(x, z, 6, .3, hy); G.punch = .05; if (G.stopGap <= 0) { G.stop = .07; G.stopGap = .6; }
   chips(x, hy, z, 14, Cc.yel, 13); chips(x, hy, z, 10, Cc.metal, 13); for (let i = 0; i < 16; i++) glow.add({ x, y: hy, z, vx: -dx * rnd(2, 14) + rnd(-8, 8), vy: rnd(1, 12), vz: -dz * rnd(2, 14) + rnd(-8, 8), life: rnd(.2, .55), s: rnd(.12, .26), c: Cc.hot, c2: Cc.ember, g: 24 });
-  const k = pl.steady > 0 || pl.air ? .3 : 1; // a second hit straight after can't pin you in place
+  const k = pl.shield > 0 ? .2 : pl.steady > 0 || pl.air ? .3 : 1; // the shield soaks up the shove, and a second hit straight after can't pin you in place
   pl.lean = [dx * k, dz * k]; pl.leanT = 0; pl.leaning = 1; if (k < 1) return;
   pl.vx = dx * TUNE.shellKnock; pl.vz = dz * TUNE.shellKnock; pl.stagger = .6; pl.steady = 4; gait.dipV -= 2.6; gait.wait = 0;
   // Throw back whichever foot is already further back
