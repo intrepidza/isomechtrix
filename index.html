@@ -84,17 +84,49 @@ dt{font-weight:700}dd{margin:0}
 #pm{left:20px}#pa{right:20px}
 #pads button{position:absolute;pointer-events:auto;right:20px;width:92px;min-height:52px;padding:0;font-size:16px;touch-action:none}
 #bl{bottom:172px}#bt{bottom:232px}#br{bottom:172px;right:122px!important}#bd{bottom:172px;left:38px;right:auto!important}#bs{bottom:232px;left:38px;right:auto!important}
-.touch #toast{top:max(200px,30%)}.touch #arms{order:-1;margin-top:8px}.touch #arms small{display:none}.touch #hud{justify-content:flex-start}
 @media(max-width:760px){
  #arms .plate{padding:6px 9px 9px}#arms .n{font-size:14px}#arms small{display:none}#arms{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
  #route .names{font-size:13px}#route .names b:not(.on){visibility:hidden}#route .names .on{overflow:visible}
  #wave .n{flex-direction:column;gap:0;font-size:14px}#wave b{font-size:18px}
  #hud{padding:8px}#time{display:none}
- #title{justify-content:flex-end;padding-bottom:28px;gap:12px}.screen dl{font-size:15px;background:#eef1f6cc;padding:8px 12px}
+.screen dl{font-size:15px;background:#eef1f6cc;padding:8px 12px}
 }
 @media(max-height:480px){.screen{gap:10px;padding-block:12px}.screen h1{font-size:54px}.screen dl{font-size:15px}}
 @media(max-width:900px){#arms{gap:5px}#arms .plate{padding:6px 9px 9px}#arms .n{font-size:14px}#arms small{display:none}}
-@media(max-width:480px){.touch #toast{top:310px}#fsh{display:none}#arms,#arms.seven{grid-template-columns:1fr 1fr}#arms.seven #a-hull{grid-column:1/-1}}
+@media(max-width:480px){#fsh{display:none}#arms,#arms.seven{grid-template-columns:1fr 1fr}#arms.seven #a-hull{grid-column:1/-1}}
+
+/* Main menu on phones: name on top, mech in the clear, buttons together, controls list on request */
+#how{display:none}
+@media(max-width:760px),(max-height:480px){
+ #how{display:block}#title{gap:10px;padding:18px 14px calc(16px + env(safe-area-inset-bottom,0px));justify-content:flex-start;background:linear-gradient(#cdc6e2f2 30px,#cdc6e200 130px)}#title #load{display:none}
+ #title h1{font-size:clamp(44px,14vw,76px);margin-bottom:auto}#title .row{order:3;gap:7px}#title #ebest{order:2;font-size:15px}#title dl{order:1;display:none;width:auto}#title.how dl:not([hidden]){display:grid}
+ #title .row button{flex:1 1 27%;min-height:44px;padding:4px 8px;font-size:15px;line-height:1.1}#title .row :is(#go,#desert){flex-basis:40%;min-height:50px;font-size:16px}#title .row #cont{flex-basis:100%}#title .row #desert:disabled{font-size:14px}
+}
+@media(max-height:480px) and (min-width:481px){
+ #title{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px}#title h1{font-size:46px}#title .row,#title #ebest{width:47vw}
+ #title dl{position:absolute;right:14px;top:14px;max-width:50vw;font-size:14px}
+}
+
+/* Touch: slim bar on top, sticks in the corners, weapon gauges in the gap between them */
+.touch{--pad:128px;--edge:20px;--foot:calc(22px + env(safe-area-inset-bottom,0px));--key:52px}
+.touch .pad{width:var(--pad);height:var(--pad);bottom:var(--foot)}.touch #pm{left:var(--edge)}.touch #pa{right:var(--edge)}
+.touch #pads button{min-height:var(--key);height:var(--key)}.touch #pads :is(#bl,#br,#bd){bottom:calc(var(--foot) + var(--pad) + 14px)}.touch #pads :is(#bt,#bs){bottom:calc(var(--foot) + var(--pad) + var(--key) + 22px)}
+.touch #pads :is(#bl,#bt){right:var(--edge)}.touch #pads #br{right:calc(var(--edge) + 100px)!important}.touch #pads :is(#bd,#bs){left:var(--edge)}
+.touch #hud{padding:8px;justify-content:flex-start}.touch #hud .top{gap:6px}
+.touch #hud .top .plate{padding:5px 9px 6px}.touch #route .names{font-size:12px}.touch #track{height:6px;margin-top:3px}.touch #track u{height:14px}.touch #me{width:14px;height:14px}
+.touch #score{gap:5px}.touch #score .plate{font-size:11px;line-height:1.15}.touch #score b{font-size:16px;line-height:1.1}.touch #hud button{min-height:38px;padding:0 12px;font-size:14px}
+.touch #boss{margin-top:6px;padding:4px 10px 7px;font-size:13px}.touch #toast{top:88px}
+.touch #arms,.touch #arms.seven{position:absolute;left:calc(var(--edge) + var(--pad) + 9px);right:calc(var(--edge) + var(--pad) + 9px);bottom:var(--foot);width:auto;max-width:560px;margin:auto;display:grid;gap:3px;grid-template-columns:minmax(0,1fr)}
+.touch #arms .plate,.touch #arms.seven .plate{padding:2px 6px 3px;grid-column:auto!important;clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))}
+.touch #arms small{display:none}.touch #arms .n,.touch #arms.seven .n{font-size:0;line-height:0;gap:4px;align-items:center}
+.touch #arms .n::before{content:attr(data-s);font-size:11px;line-height:12px}.touch #arms .n span{font-size:11px;line-height:12px}.touch #arms .ready .n span{display:none}
+.touch #arms .bar{height:3px;margin-top:1px}
+@media(max-width:480px){.touch{--pad:116px;--edge:12px;--key:44px}}
+@media(max-width:559px){.touch #pads #br{right:var(--edge)!important;bottom:calc(var(--foot) + var(--pad) + var(--key) + 22px)}.touch #pads #bt{bottom:calc(var(--foot) + var(--pad) + var(--key)*2 + 30px)}}
+@media(max-width:374px){.touch{--pad:108px;--edge:8px}.touch #pads button{width:84px;font-size:15px}}
+@media(max-width:340px){.touch{--pad:98px}.touch #arms .n::before,.touch #arms .n span{font-size:10px}.touch #arms .plate,.touch #arms.seven .plate{padding-inline:5px}}
+@media(min-width:560px){.touch #arms,.touch #arms.seven{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.touch #arms .plate,.touch #arms.seven .plate{padding:3px 6px 5px}.touch #arms .n,.touch #arms.seven .n{flex-direction:column;gap:0;align-items:flex-start}.touch #arms .n span{color:var(--mute);font-weight:500}.touch #arms .ready .n span{display:block}}
+@media(max-height:480px){.touch{--pad:112px;--key:42px;--foot:calc(12px + env(safe-area-inset-bottom,0px))}.touch #toast{top:58px}.touch #toast h2{font-size:24px}.touch #toast p{font-size:15px;margin:0}}
 </style>
 </head>
 <body>
@@ -111,13 +143,13 @@ dt{font-weight:700}dd{margin:0}
     <div id="boss" class="plate" hidden><b id="bossname">Siege crawler</b><div class="bar"><i id="bossbar" style="background:var(--red)"></i></div></div>
   </div>
   <div id="arms">
-    <div class="plate" id="a-hull"><div class="n">Armour<span></span></div><small>Repair crates restore it</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-gun"><div class="n">Chainguns<span></span></div><small>Left mouse, not tanks</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-rkt"><div class="n">Rockets<span></span></div><small>Right mouse or E</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-jet"><div class="n">Jump jets<span></span></div><small>Hold Shift</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-las"><div class="n">Laser<span></span></div><small>Space, 1 min cooldown</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-shd"><div class="n">Shield<span></span></div><small>R, 1 min cooldown</small><div class="bar"><i></i></div></div>
-    <div class="plate" id="a-tes" hidden><div class="n">Tesla coil<span></span></div><small>Hold Q, not tanks</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-hull"><div class="n" data-s="Armour">Armour<span></span></div><small>Repair crates restore it</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-gun"><div class="n" data-s="Guns">Chainguns<span></span></div><small>Left mouse, not tanks</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-rkt"><div class="n" data-s="Rockets">Rockets<span></span></div><small>Right mouse or E</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-jet"><div class="n" data-s="Jets">Jump jets<span></span></div><small>Hold Shift</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-las"><div class="n" data-s="Laser">Laser<span></span></div><small>Space, 1 min cooldown</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-shd"><div class="n" data-s="Shield">Shield<span></span></div><small>R, 1 min cooldown</small><div class="bar"><i></i></div></div>
+    <div class="plate" id="a-tes" hidden><div class="n" data-s="Tesla">Tesla coil<span></span></div><small>Hold Q, not tanks</small><div class="bar"><i></i></div></div>
   </div>
 </div>
 <div id="toast" role="status"><h2></h2><p></p></div>
@@ -134,7 +166,7 @@ dt{font-weight:700}dd{margin:0}
 <div id="title" class="screen">
   <h1>Isomechtrix</h1>
   <p id="load">Fight across the snow or the desert, or hold the frozen lake for as long as you can.</p>
-  <div class="row"><button id="go" disabled>Loading</button><button id="desert" disabled>Desert campaign</button><button id="cont" class="alt" hidden></button><button id="endless" class="alt" disabled>Endless mode</button><button id="fst" class="alt fs">Full screen</button></div>
+  <div class="row"><button id="go" disabled>Loading</button><button id="desert" disabled>Desert campaign</button><button id="cont" class="alt" hidden></button><button id="endless" class="alt" disabled>Endless mode</button><button id="fst" class="alt fs">Full screen</button><button id="how" class="alt" aria-expanded="false">Controls</button></div>
   <p id="ebest" hidden></p>
   <dl id="keys">
     <dt>W A S D</dt><dd>Walk</dd>
